@@ -42,7 +42,7 @@ model HybridAirToWater_wThermalStorage "Validation of AWHP plant template"
     m_flow_nominal=pla.mHeaWat_flow_nominal*2/7,
     VTan=9.5)
             "Tank"
-    annotation (Placement(transformation(extent={{160,-310},{140,-290}})));
+    annotation (Placement(transformation(extent={{160,-350},{140,-330}})));
   Fluid.FixedResistances.Junction junHWBypSup(
     redeclare package Medium = Medium,
     energyDynamics=energyDynamics,
@@ -62,11 +62,11 @@ model HybridAirToWater_wThermalStorage "Validation of AWHP plant template"
         transformation(
         extent={{-10,-10},{10,10}},
         rotation=180,
-        origin={150,-350})));
+        origin={150,-390})));
   BestInClass.ExperimentsFY26Q4.Controls.PrimaryWarmup primaryWarmup
     annotation (Placement(transformation(extent={{-160,-270},{-140,-250}})));
   Fluid.Sensors.Temperature senTem(redeclare package Medium = Medium)
-    annotation (Placement(transformation(extent={{200,-340},{220,-320}})));
+    annotation (Placement(transformation(extent={{200,-400},{220,-380}})));
   BestInClass.ExperimentsFY26Q4.Controls.TankCharging tankCharging(VHys_flow=
         pla.mHeaWat_flow_nominal*1e-5)
     annotation (Placement(transformation(extent={{220,-170},{240,-150}})));
@@ -84,7 +84,7 @@ model HybridAirToWater_wThermalStorage "Validation of AWHP plant template"
     dpFixed_nominal=0)    annotation (Placement(transformation(
         extent={{-10,10},{10,-10}},
         rotation=270,
-        origin={150,-268})));
+        origin={150,-308})));
   Fluid.Actuators.Valves.TwoWayLinear val2(
     redeclare package Medium = Medium,
     m_flow_nominal=pla.mHeaWat_flow_nominal*2/7,
@@ -92,14 +92,14 @@ model HybridAirToWater_wThermalStorage "Validation of AWHP plant template"
     dpFixed_nominal=0)    annotation (Placement(transformation(
         extent={{-10,-10},{10,10}},
         rotation=270,
-        origin={170,-270})));
+        origin={174,-302})));
   Buildings.Controls.OBC.CDL.Reals.AddParameter addPar1(p=1) annotation (
       Placement(transformation(
         extent={{-10,-10},{10,10}},
         rotation=0,
-        origin={110,-286})));
+        origin={110,-326})));
   Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter gai(k=-1)
-    annotation (Placement(transformation(extent={{60,-296},{80,-276}})));
+    annotation (Placement(transformation(extent={{60,-336},{80,-316}})));
   Fluid.Sensors.VolumeFlowRate senVolFlo(redeclare package Medium = Medium,
       m_flow_nominal=pla.mHeaWat_flow_nominal*2/7)
                                                annotation (Placement(
@@ -108,62 +108,65 @@ model HybridAirToWater_wThermalStorage "Validation of AWHP plant template"
         rotation=270,
         origin={150,-206})));
   Fluid.Sensors.Temperature senTem2(redeclare package Medium = Medium)
-    annotation (Placement(transformation(extent={{200,-300},{220,-280}})));
+    annotation (Placement(transformation(extent={{200,-340},{220,-320}})));
   Buildings.Controls.OBC.CDL.Logical.Or or2
     annotation (Placement(transformation(extent={{-212,-130},{-192,-110}})));
-  Fluid.FixedResistances.Junction junHWBypRet1(
+  Fluid.FixedResistances.Junction junHWTanBypRet(
     redeclare package Medium = Medium,
     energyDynamics=energyDynamics,
     m_flow_nominal={pla.mHeaWat_flow_nominal*2/7,-pla.mHeaWat_flow_nominal*2/7,
         pla.mHeaWat_flow_nominal*2/7},
-    dp_nominal={0,0,0})
-    "HW return bypass leg junction"
-    annotation (Placement(
-        transformation(
+    dp_nominal={0,0,0}) "HW tank return bypass leg junction" annotation (
+      Placement(transformation(
         extent={{-10,10},{10,-10}},
         rotation=270,
-        origin={150,-324})));
+        origin={150,-364})));
+  Fluid.FixedResistances.Junction junHWTanBypSup(
+    redeclare package Medium = Medium,
+    energyDynamics=energyDynamics,
+    m_flow_nominal={pla.mHeaWat_flow_nominal*2/7,-pla.mHeaWat_flow_nominal*2/7,-
+        pla.mHeaWat_flow_nominal*2/7},
+    dp_nominal={0,0,0}) "HW tank supply bypass leg junction" annotation (
+      Placement(transformation(
+        extent={{-10,10},{10,-10}},
+        rotation=270,
+        origin={150,-268})));
+  Fluid.Sensors.Temperature senTem3(redeclare package Medium = Medium)
+    annotation (Placement(transformation(extent={{200,-370},{220,-350}})));
 equation
   if have_chiWat then
   end if;
-  connect(senTem.port, tanSim.fluPorVol[10]) annotation (Line(points={{210,-340},
-          {210,-346},{174,-346},{174,-306},{168,-306},{168,-302},{166,-302},{
-          166,-298.2},{155,-298.2}},
+  connect(senTem.port, tanSim.fluPorVol[integer(tanSim.nSeg*9/10)]) annotation (Line(points={{210,
+          -400},{166,-400},{166,-340},{155,-340}},
         color={0,127,255}));
-  connect(senTem.T, tankCharging.TTanBot) annotation (Line(points={{217,-330},{226,
-          -330},{226,-178},{200,-178},{200,-154.2},{218,-154.2}},
+  connect(senTem.T, tankCharging.TTanBot) annotation (Line(points={{217,-390},{
+          226,-390},{226,-178},{200,-178},{200,-154},{218,-154}},
                                                               color={0,0,127}));
   connect(tankCharging.yChaZer, primaryWarmup.uChaZero) annotation (Line(points={{242,
           -160},{250,-160},{250,-318},{-168,-318},{-168,-268},{-162,-268},{-162,
           -267.8}},                                color={255,0,255}));
-  connect(val1.port_a, senTem1.port_b)
-    annotation (Line(points={{150,-258},{150,-240}}, color={0,127,255}));
-  connect(senTem1.port_b, val2.port_a) annotation (Line(points={{150,-240},{170,
-          -240},{170,-260}}, color={0,127,255}));
-  connect(addPar1.y, val2.y) annotation (Line(points={{122,-286},{190,-286},{
-          190,-270},{182,-270}}, color={0,0,127}));
+  connect(addPar1.y, val2.y) annotation (Line(points={{122,-326},{190,-326},{
+          190,-302},{186,-302}}, color={0,0,127}));
   connect(gai.y, addPar1.u)
-    annotation (Line(points={{82,-286},{98,-286}}, color={0,0,127}));
+    annotation (Line(points={{82,-326},{98,-326}}, color={0,0,127}));
   connect(val1.port_b, tanSim.port_a)
-    annotation (Line(points={{150,-278},{150,-290}}, color={0,127,255}));
+    annotation (Line(points={{150,-318},{150,-330}}, color={0,127,255}));
   connect(senTem1.port_a, senVolFlo.port_b)
     annotation (Line(points={{150,-220},{150,-216}}, color={0,127,255}));
-  connect(senTem2.port, tanSim.fluPorVol[1]) annotation (Line(points={{210,-300},
-          {210,-306},{168,-306},{168,-301.8},{155,-301.8}}, color={0,127,255}));
-  connect(senTem1.T, tankCharging.TTanInl) annotation (Line(points={{161,-230},{
-          190,-230},{190,-158.2},{218,-158.2}},
-                                             color={0,0,127}));
-  connect(senTem2.T, tankCharging.TTanTop) annotation (Line(points={{217,-290},{
-          224,-290},{224,-176},{202,-176},{202,-162.2},{218,-162.2}},
-                                                                   color={0,0,
+  connect(senTem2.port, tanSim.fluPorVol[integer(tanSim.nSeg/10)]) annotation (Line(points={{210,
+          -340},{168,-340},{168,-340},{155,-340}},          color={0,127,255}));
+  connect(senTem1.T, tankCharging.TTanInl) annotation (Line(points={{161,-230},
+          {190,-230},{190,-158},{218,-158}}, color={0,0,127}));
+  connect(senTem2.T, tankCharging.TTanTop) annotation (Line(points={{217,-330},
+          {224,-330},{224,-176},{202,-176},{202,-162},{218,-162}}, color={0,0,
           127}));
   connect(senVolFlo.V_flow, tankCharging.VTan_flow) annotation (Line(points={{161,
           -206},{204,-206},{204,-166.2},{218,-166.2}}, color={0,0,127}));
-  connect(tankCharging.yValTan, val1.y) annotation (Line(points={{242,-164},{252,
-          -164},{252,-250},{130,-250},{130,-268},{138,-268}},     color={0,0,
+  connect(tankCharging.yValTan, val1.y) annotation (Line(points={{242,-164},{
+          252,-164},{252,-290},{130,-290},{130,-308},{138,-308}}, color={0,0,
           127}));
   connect(tankCharging.yValTan, gai.u) annotation (Line(points={{242,-164},{252,
-          -164},{252,-250},{50,-250},{50,-286},{58,-286}}, color={0,0,127}));
+          -164},{252,-250},{50,-250},{50,-326},{58,-326}}, color={0,0,127}));
   connect(senVolFlo.port_a, junHWBypSup.port_3)
     annotation (Line(points={{150,-196},{150,-190}}, color={0,127,255}));
   connect(VHeaWatPri_flow.port_b, junHWBypSup.port_1) annotation (Line(points={
@@ -173,11 +176,11 @@ equation
           {160,-180},{166,-180},{166,-140},{-14,-140},{-14,-80},{-8,-80}},
         color={0,127,255}));
   connect(senTemHeaWatSecRet.port_a, junHWBypRet.port_1) annotation (Line(
-        points={{76,-120},{20,-120},{20,-356},{166,-356},{166,-350},{160,-350}},
+        points={{76,-120},{20,-120},{20,-398},{170,-398},{170,-390},{160,-390}},
         color={0,127,255}));
   connect(busWea.TDryBul, tankCharging.TOut) annotation (Line(
-      points={{-99.9,180.1},{-99.9,160},{232,160},{232,-136},{200,-136},{200,-150.2},
-          {218,-150.2}},
+      points={{-99.9,180.1},{-99.9,160},{232,160},{232,-136},{200,-136},{200,
+          -150},{218,-150}},
       color={255,204,51},
       thickness=0.5), Text(
       string="%first",
@@ -197,13 +200,15 @@ equation
           -74,-69},{-74,-62},{-94,-62},{-94,-126},{-168,-126},{-168,-256},{-162,
           -256}}, color={0,0,127}));
   connect(tankCharging.nReqResHea, busPla.tankReqRes) annotation (Line(points={{242,
-          -152},{32,-152},{32,0},{-180,0}},      color={255,127,0}), Text(
+          -152},{252,-152},{252,-138},{32,-138},{32,0},{-180,0}},
+                                                 color={255,127,0}), Text(
       string="%second",
       index=1,
       extent={{-6,3},{-6,3}},
       horizontalAlignment=TextAlignment.Right));
   connect(tankCharging.nReqPlaHea, busPla.tankReq) annotation (Line(points={{242,
-          -156},{32,-156},{32,0},{-180,0}},     color={255,127,0}), Text(
+          -156},{252,-156},{252,-138},{32,-138},{32,0},{-180,0}},
+                                                color={255,127,0}), Text(
       string="%second",
       index=1,
       extent={{-6,3},{-6,3}},
@@ -218,7 +223,7 @@ equation
       extent={{-6,3},{-6,3}},
       horizontalAlignment=TextAlignment.Right));
   connect(junHWBypRet.port_2, senTemHeaWatPriRet.port_b) annotation (Line(
-        points={{140,-350},{16,-350},{16,-120},{-62,-120}}, color={0,127,255}));
+        points={{140,-390},{16,-390},{16,-120},{-62,-120}}, color={0,127,255}));
   connect(busAirHan[1].reqPlaHeaWat, tankCharging.nReqHeaPla) annotation (
       Line(
       points={{-40,180},{90,180},{90,-170},{218,-170}},
@@ -239,14 +244,26 @@ equation
       index=-1,
       extent={{6,3},{6,3}},
       horizontalAlignment=TextAlignment.Left));
-  connect(tankCharging.yPumHeaSecEna, or2.u2) annotation (Line(points={{242,-168},
-          {14,-168},{14,-128},{-214,-128}}, color={255,0,255}));
-  connect(junHWBypRet.port_3, junHWBypRet1.port_2)
-    annotation (Line(points={{150,-340},{150,-334}}, color={0,127,255}));
-  connect(junHWBypRet1.port_1, tanSim.port_b)
-    annotation (Line(points={{150,-314},{150,-310}}, color={0,127,255}));
-  connect(val2.port_b, junHWBypRet1.port_3) annotation (Line(points={{170,-280},
-          {170,-324},{160,-324}}, color={0,127,255}));
+  connect(tankCharging.yPumHeaSecEna, or2.u2) annotation (Line(points={{242,
+          -168},{246,-168},{246,-246},{-228,-246},{-228,-128},{-214,-128}},
+                                            color={255,0,255}));
+  connect(junHWBypRet.port_3, junHWTanBypRet.port_2)
+    annotation (Line(points={{150,-380},{150,-374}}, color={0,127,255}));
+  connect(junHWTanBypRet.port_1, tanSim.port_b)
+    annotation (Line(points={{150,-354},{150,-350}}, color={0,127,255}));
+  connect(val2.port_b, junHWTanBypRet.port_3) annotation (Line(points={{174,
+          -312},{174,-364},{160,-364}},
+                                  color={0,127,255}));
+  connect(val1.port_a, junHWTanBypSup.port_2)
+    annotation (Line(points={{150,-298},{150,-278}}, color={0,127,255}));
+  connect(junHWTanBypSup.port_1, senTem1.port_b)
+    annotation (Line(points={{150,-258},{150,-240}}, color={0,127,255}));
+  connect(junHWTanBypSup.port_3, val2.port_a) annotation (Line(points={{160,
+          -268},{174,-268},{174,-292}},
+                                  color={0,127,255}));
+  connect(tanSim.fluPorVol[integer(tanSim.nSeg/2)], senTem3.port) annotation (
+      Line(points={{155,-340},{168,-340},{168,-400},{204,-400},{204,-408},{236,
+          -408},{236,-370},{210,-370}}, color={0,127,255}));
   annotation (
     __Dymola_Commands(
       file=
@@ -318,6 +335,6 @@ First implementation.
 </html>"),
     Diagram(
       coordinateSystem(
-        extent={{-240,-360},{260,180}})),
+        extent={{-240,-400},{260,180}})),
     Icon(coordinateSystem(extent={{-100,-100},{100,100}})));
 end HybridAirToWater_wThermalStorage;

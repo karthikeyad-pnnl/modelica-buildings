@@ -15,8 +15,16 @@ model HybridAirToWater_PlantOnly "Validation of AWHP plant template"
         capHeaHp_nominal=1e5,
         mChiWatHp_flow_nominal=datAll.pla.hp.capCooHp_nominal/abs(datAll.pla.ctl.TChiWatSup_nominal
              - Buildings.Templates.Data.Defaults.TChiWatRet)/Buildings.Utilities.Psychrometrics.Constants.cpWatLiq,
-        capCooHp_nominal=1.2e5)))
-                          "Plant parameters"
+        capCooHp_nominal=1.2e5,
+        redeclare
+          Buildings.Fluid.HeatPumps.ModularReversible.Data.TableData2DLoadDep.Viessmann61AQ070P119
+          perHeaHp,
+        redeclare
+          Buildings.Fluid.Chillers.ModularReversible.Data.TableData2DLoadDep.Viessmann61AQ070P119
+          perCooHp,
+        redeclare
+          Buildings.Fluid.HeatPumps.ModularReversible.Data.TableData2DLoadDepSHC.Viessmann61AQ070P119
+          perPhp)))       "Plant parameters"
     annotation (Placement(transformation(extent={{-220,140},{-200,160}})));
   parameter Modelica.Units.SI.PressureDifference dpTer_nominal(
     displayUnit="Pa")=3E4
@@ -32,6 +40,7 @@ model HybridAirToWater_PlantOnly "Validation of AWHP plant template"
     "Type of energy balance: dynamic (3 initialization options) or steady state"
     annotation (Evaluate=true,
     Dialog(tab="Dynamics",group="Conservation equations"));
+  parameter Modelica.Units.SI.Pressure dpValve_closing=200;
   Buildings.Templates.Plants.HeatPumps.AirToWater pla(
     redeclare final package MediumHeaWat=Medium,
     redeclare package MediumHotWat = Medium,

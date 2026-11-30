@@ -60,6 +60,8 @@ model Multiple "Multiple pumps in parallel"
         origin={20,70})));
   Controls.StatusEmulator sta[nPum] "Emulate pump status"
     annotation (Placement(transformation(extent={{-10,-70},{10,-50}})));
+  Buildings.Controls.OBC.CDL.Reals.MultiMax mulMax(nin=nPum)
+    annotation (Placement(transformation(extent={{40,-50},{60,-30}})));
 equation
   connect(pum.port_b,valChe. port_a)
     annotation (Line(points={{10,0},{30,0},{30,20},{40,20}}, color={0,127,255}));
@@ -112,6 +114,14 @@ equation
       points={{0,100},{0,88},{-80,88},{-80,-60},{-12,-60}},
       color={255,204,51},
       thickness=0.5));
+  connect(pum.y_actual, mulMax.u) annotation (Line(points={{11,7},{20,7},{20,
+          -40},{38,-40}}, color={0,0,127}));
+  connect(mulMax.y, bus.y_actual) annotation (Line(points={{62,-40},{74,-40},{
+          74,48},{10,48},{10,56},{0,56},{0,100}}, color={0,0,127}), Text(
+      string="%second",
+      index=1,
+      extent={{-6,3},{-6,3}},
+      horizontalAlignment=TextAlignment.Right));
   annotation (
   defaultComponentName="pum",
   Documentation(info="<html>

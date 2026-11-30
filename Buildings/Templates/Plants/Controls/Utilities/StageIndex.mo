@@ -85,7 +85,7 @@ block StageIndex
   Utilities.FirstTrueIndex idxFirAct(
     nin=nSta)
     "Return index of first active stage"
-    annotation (Placement(transformation(extent={{180,90},{200,110}})));
+    annotation (Placement(transformation(extent={{160,90},{180,110}})));
   Buildings.Controls.OBC.CDL.Logical.Not una[nSta]
     "True if stage is not available"
     annotation (Placement(transformation(extent={{-190,-170},{-170,-150}})));
@@ -270,28 +270,31 @@ equation
   connect(runAndEna.y, staToSta0.condition)
     annotation (Line(points={{22,40},{60,40},{60,208}},color={255,0,255}));
   connect(sta.active, idxFirAct.u1)
-    annotation (Line(points={{0,189},{0,100},{178,100}},color={255,0,255}));
+    annotation (Line(points={{0,189},{0,100},{158,100}},color={255,0,255}));
   connect(maxInt.y, staUna.index)
     annotation (Line(points={{-168,-200},{-140,-200},{-140,-172}},color={255,127,0}));
   connect(una.y, staUna.u)
     annotation (Line(points={{-168,-160},{-152,-160}},color={255,0,255}));
   connect(idxFirAct.y, y)
-    annotation (Line(points={{202,100},{260,100}},color={255,127,0}));
+    annotation (Line(points={{182,100},{260,100}},color={255,127,0}));
   connect(idxLasAva.y, higAva.u1)
     annotation (Line(points={{-168,-80},{-152,-80}},color={255,127,0}));
   connect(idxFirAva.y, lowAva.u1)
     annotation (Line(points={{-168,-120},{-152,-120}},color={255,127,0}));
   connect(idxFirAct.y, higAva.u2)
-    annotation (Line(points={{202,100},{220,100},{220,-220},{-156,-220},{-156,-88},{-152,-88}},
+    annotation (Line(points={{182,100},{200,100},{200,-220},{-156,-220},{-156,
+          -88},{-152,-88}},
       color={255,127,0}));
   connect(idxFirAct.y, lowAva.u2)
-    annotation (Line(points={{202,100},{220,100},{220,-220},{-156,-220},{-156,-128},{-152,-128}},
+    annotation (Line(points={{182,100},{200,100},{200,-220},{-156,-220},{-156,
+          -128},{-152,-128}},
       color={255,127,0}));
   connect(one.y, maxInt.u1)
     annotation (Line(points={{-208,-200},{-200,-200},{-200,-194},{-192,-194}},
       color={255,127,0}));
   connect(idxFirAct.y, maxInt.u2)
-    annotation (Line(points={{202,100},{220,100},{220,-220},{-196,-220},{-196,-206},{-192,-206}},
+    annotation (Line(points={{182,100},{200,100},{200,-220},{-196,-220},{-196,
+          -206},{-192,-206}},
       color={255,127,0}));
   connect(tim.passed, pas.u)
     annotation (Line(points={{-18,72},{-10,72},{-10,80},{8,80}},  color={255,0,255}));
@@ -398,7 +401,8 @@ equation
     annotation (Line(points={{32,80},{40,80},{40,60},{-12,60},{-12,32},{-2,32}},
                                                                  color={255,0,255}));
   connect(idxFirAct.y, intScaRep.u)
-    annotation (Line(points={{202,100},{220,100},{220,-220},{-60,-220},{-60,-200},{-52,-200}},
+    annotation (Line(points={{182,100},{200,100},{200,-220},{-60,-220},{-60,
+          -200},{-52,-200}},
       color={255,127,0}));
   connect(intScaRep.y, intGreEqu.u2)
     annotation (Line(points={{-28,-200},{-24,-200},{-24,-168},{-12,-168}},color={255,127,0}));

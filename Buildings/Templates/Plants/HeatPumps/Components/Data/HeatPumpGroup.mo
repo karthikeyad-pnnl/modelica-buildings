@@ -335,10 +335,11 @@ record HeatPumpGroup
     fileNameCoo="",
     fileNameShc="",
     use_TConOutForTab=true,
-    use_TEvaOutForTab=true,
-    mCon_flow_nominal=mHeaWatPhp_flow_nominal,
-    mEva_flow_nominal=mSouHeaPhp_flow_nominal,
-    dpCon_nominal=dpHeaWatPhp_nominal,
+    use_TEvaOutForTab=true)
+    constrainedby Fluid.HeatPumps.ModularReversible.Data.TableData2DLoadDepSHC.Generic(
+      mCon_flow_nominal=mHeaWatPhp_flow_nominal,
+      mEva_flow_nominal=mSouHeaPhp_flow_nominal,
+      dpCon_nominal=dpHeaWatPhp_nominal,
       dpEva_nominal=dpSouHeaPhp_nominal)
     "Performance data - Each unit"
     annotation(Dialog(group="Performance data – Polyvalent heat pumps",

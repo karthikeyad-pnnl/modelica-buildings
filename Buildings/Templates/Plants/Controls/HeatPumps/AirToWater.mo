@@ -950,8 +950,7 @@ block AirToWater
     annotation(Placement(transformation(extent={{-300,60},{-260,100}}),
       iconTransformation(extent={{-240,-20},{-200,20}})));
   Buildings.Controls.OBC.CDL.Interfaces.BooleanInput u1SchHea
-    if have_heaWat and have_inpSch
-    "Heating mode enable via schedule"
+    if have_heaWat and have_inpSch "Heating mode enable via schedule"
     annotation(Placement(transformation(extent={{-300,360},{-260,400}}),
       iconTransformation(extent={{-240,380},{-200,420}})));
   Buildings.Controls.OBC.CDL.Interfaces.IntegerInput nReqPlaChiWat
@@ -975,8 +974,7 @@ block AirToWater
     annotation(Placement(transformation(extent={{-300,-440},{-260,-400}}),
       iconTransformation(extent={{-240,0},{-200,40}})));
   Buildings.Controls.OBC.CDL.Interfaces.BooleanInput u1Php_actual[nPhp]
-    if have_php
-    "Polyvalent heat pump status"
+    if have_php "Polyvalent heat pump status"
     annotation(Placement(transformation(extent={{-300,420},{-260,460}}),
       iconTransformation(extent={{-240,300},{-200,340}})));
   Buildings.Controls.OBC.CDL.Interfaces.BooleanInput u1PumHeaWatPriDedPhp_actual[nPumHeaWatPriDedPhp]
@@ -1188,9 +1186,8 @@ block AirToWater
     "Primary CHW volume flow rate"
     annotation(Placement(transformation(extent={{-300,-60},{-260,-20}}),
       iconTransformation(extent={{-240,-140},{-200,-100}})));
-  Buildings.Controls.OBC.CDL.Interfaces.BooleanInput u1Hp_actual[nHp]
-    if have_hp
-    "Heat pump status"
+  Buildings.Controls.OBC.CDL.Interfaces.BooleanInput u1Hp_actual[nHp] if
+    have_hp "Heat pump status"
     annotation(Placement(transformation(extent={{-300,280},{-260,320}}),
       iconTransformation(extent={{-240,320},{-200,360}})));
   Buildings.Controls.OBC.CDL.Interfaces.RealOutput yPumHeaWatPriDedHp[nPumHeaWatPriDedHp](
@@ -1920,6 +1917,44 @@ block AirToWater
   Buildings.Controls.OBC.CDL.Interfaces.BooleanOutput y1PlaEnaCoo
     "Heat pump enable command" annotation (Placement(transformation(extent={{
             260,500},{300,540}}), iconTransformation(extent={{204,462},{244,502}})));
+  Buildings.Controls.OBC.CDL.Interfaces.BooleanInput u1PriLooDis if have_heaWat
+    "Heating mode enable via schedule" annotation (Placement(transformation(
+        extent={{-20,-20},{20,20}},
+        rotation=270,
+        origin={-120,520}), iconTransformation(
+        extent={{-20,-20},{20,20}},
+        rotation=270,
+        origin={-180,480})));
+  Buildings.Controls.OBC.CDL.Logical.And and2 if have_heaWat
+    annotation (Placement(transformation(extent={{-60,490},{-40,510}})));
+  Buildings.Controls.OBC.CDL.Logical.Not not1 if have_heaWat
+    annotation (Placement(transformation(extent={{-106,480},{-86,500}})));
+  Buildings.Controls.OBC.CDL.Interfaces.BooleanInput uCharging annotation (
+      Placement(transformation(
+        extent={{-20,-20},{20,20}},
+        rotation=270,
+        origin={-180,520}), iconTransformation(
+        extent={{-20,-20},{20,20}},
+        rotation=270,
+        origin={-120,480})));
+  Buildings.Controls.OBC.CDL.Logical.Sources.Constant con(k=false)
+    annotation (Placement(transformation(extent={{-40,-70},{-20,-50}})));
+  Buildings.Controls.OBC.CDL.Interfaces.RealInput TChaSet annotation (Placement(
+        transformation(
+        extent={{-20,-20},{20,20}},
+        rotation=270,
+        origin={-240,520}), iconTransformation(
+        extent={{-20,-20},{20,20}},
+        rotation=270,
+        origin={-220,480})));
+  Buildings.Controls.OBC.CDL.Interfaces.BooleanInput u1AvaPhp_input[nPhp]
+    if have_php "Polyvalent heat pump availability" annotation (Placement(
+        transformation(extent={{-300,390},{-260,430}}), iconTransformation(
+          extent={{-240,-478},{-200,-438}})));
+  Buildings.Controls.OBC.CDL.Interfaces.BooleanInput u1AvaHp_input[nHp]
+    if have_hp "Heat pump availability" annotation (Placement(transformation(
+          extent={{-300,250},{-260,290}}), iconTransformation(extent={{-240,
+            -520},{-200,-480}})));
 equation
   connect(u1SchHea, enaHea.u1Sch)
     annotation(Line(points={{-280,380},{-180,380},{-180,364},{-112,364}},
@@ -1930,9 +1965,6 @@ equation
   connect(TOut, enaHea.TOut)
     annotation(Line(points={{-280,80},{-170,80},{-170,356},{-112,356}},
       color={0,0,127}));
-  connect(enaHea.y1, idxStaHea.u1Lea)
-    annotation(Line(points={{-88,360},{-20,360},{-20,366},{-12,366}},
-      color={255,0,255}));
   connect(avaStaHea.y1, idxStaHea.u1AvaSta)
     annotation(Line(points={{-88,330},{-56,330},{-56,354},{-12,354}},
       color={255,0,255}));
@@ -2138,9 +2170,6 @@ equation
       color={255,0,255}));
   connect(u1Hp_actual, sorRunTimHp.u1Run)
     annotation(Line(points={{-280,300},{-160,300},{-160,276},{-152,276}},
-      color={255,0,255}));
-  connect(u1AvaHp.y, sorRunTimHp.u1Ava)
-    annotation(Line(points={{-208,280},{-200,280},{-200,264},{-152,264}},
       color={255,0,255}));
   connect(idxStaCoo.y, comStaCoo.uSta)
     annotation(Line(
@@ -2592,9 +2621,6 @@ equation
   connect(sorRunTimPhp.yIdx, selMod.uIdxSorPhp)
     annotation(Line(points={{-128,454},{32,454},{32,362},{48,362}},
       color={255,127,0}));
-  connect(u1AvaHp.y, avaHeaCooHp.u1Ava)
-    annotation(Line(points={{-208,280},{-200,280},{-200,232},{-152,232}},
-      color={255,0,255}));
   connect(avaHeaCooHp.y1Hea, avaStaHea.u1Ava[1:nHp])
     annotation(Line(
       points={{-128,248},{-128,248},{-120,248},{-120,330},{-112,330}},
@@ -2613,9 +2639,6 @@ equation
       color={255,0,255}));
   connect(avaHeaCooPhp.y1Shc, avaStaHea.u1Ava[nHp + nPhp + 1:nHp + 2 * nPhp])
     annotation(Line(points={{-128,392},{-120,392},{-120,330},{-112,330}},
-      color={255,0,255}));
-  connect(u1AvaPhp.y, avaHeaCooPhp.u1Ava)
-    annotation(Line(points={{-208,420},{-180,420},{-180,392},{-152,392}},
       color={255,0,255}));
   connect(selMod.y1HeaPhp, avaHeaCooPhp.u1EnaHea)
     annotation(Line(
@@ -2755,9 +2778,6 @@ equation
   connect(u1Php_actual, sorRunTimPhp.u1Run)
     annotation(Line(points={{-280,440},{-186,440},{-186,466},{-152,466}},
       color={255,0,255}));
-  connect(u1AvaPhp.y, sorRunTimPhp.u1Ava)
-    annotation(Line(points={{-208,420},{-180,420},{-180,454},{-152,454}},
-      color={255,0,255}));
   connect(idxStaCoo.y, selMod.uStaCoo)
     annotation(Line(points={{12,100},{18,100},{18,358},{48,358}},
       color={255,127,0}));
@@ -2796,10 +2816,40 @@ equation
   connect(VHeaWatLooOrSec_flow, hrc.VHeaWatLoa_flow)
     annotation(Line(points={{-280,-120},{-142,-120},{-142,-318},{198,-318}},
       color={0,0,127}));
-  connect(enaCoo.y1, y1PlaEnaCoo) annotation (Line(points={{-88,100},{88,100},{
-          88,520},{280,520}}, color={255,0,255}));
-  connect(enaHea.y1, y1PlaEnaHea) annotation (Line(points={{-88,360},{90,360},{
-          90,560},{280,560}}, color={255,0,255}));
+  connect(enaCoo.y1, y1PlaEnaCoo) annotation (Line(points={{-88,100},{-74,100},
+          {-74,520},{280,520}},
+                              color={255,0,255}));
+  connect(enaHea.y1, y1PlaEnaHea) annotation (Line(points={{-88,360},{-82,360},
+          {-82,560},{280,560}},
+                              color={255,0,255}));
+  connect(not1.y, and2.u2) annotation (Line(points={{-84,490},{-84,492},{-62,
+          492}}, color={255,0,255}));
+  connect(u1PriLooDis, not1.u) annotation (Line(points={{-120,520},{-120,490},{
+          -108,490}}, color={255,0,255}));
+  connect(enaHea.y1, and2.u1) annotation (Line(points={{-88,360},{-82,360},{-82,
+          500},{-62,500}}, color={255,0,255}));
+  connect(and2.y, idxStaHea.u1Lea) annotation (Line(points={{-38,500},{-32,500},
+          {-32,366},{-12,366}}, color={255,0,255}));
+  connect(uCharging, resHeaWat.uCharging) annotation (Line(points={{-180,520},{
+          -180,460},{-172,460},{-172,432},{36,432},{36,412},{44,412},{44,392},{
+          96,392},{96,300},{52,300},{52,252}}, color={255,0,255}));
+  connect(con.y, resChiWat.uCharging) annotation (Line(points={{-18,-60},{36,
+          -60},{36,-28},{52,-28}}, color={255,0,255}));
+  connect(TChaSet, resChiWat.TChaSet) annotation (Line(points={{-240,520},{-96,
+          520},{-96,-28},{48,-28}}, color={0,0,127}));
+  connect(TChaSet, resHeaWat.TChaSet) annotation (Line(points={{-240,520},{-240,
+          460},{-184,460},{-184,444},{48,444},{48,396},{100,396},{100,304},{48,
+          304},{48,252}}, color={0,0,127}));
+  connect(u1AvaPhp_input, sorRunTimPhp.u1Ava) annotation (Line(points={{-280,
+          410},{-244,410},{-244,464},{-160,464},{-160,454},{-152,454}}, color={
+          255,0,255}));
+  connect(u1AvaPhp_input, avaHeaCooPhp.u1Ava) annotation (Line(points={{-280,
+          410},{-240,410},{-240,392},{-152,392}}, color={255,0,255}));
+  connect(u1AvaHp_input, sorRunTimHp.u1Ava) annotation (Line(points={{-280,270},
+          {-240,270},{-240,264},{-152,264}}, color={255,0,255}));
+  connect(u1AvaHp_input, avaHeaCooHp.u1Ava) annotation (Line(points={{-280,270},
+          {-240,270},{-240,264},{-164,264},{-164,232},{-152,232}}, color={255,0,
+          255}));
 annotation(defaultComponentName="ctl",
   Icon(coordinateSystem(preserveAspectRatio=true,
     extent={{-200,-460},{200,460}},

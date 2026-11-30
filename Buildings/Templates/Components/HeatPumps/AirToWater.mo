@@ -6,7 +6,11 @@ model AirToWater
     redeclare final package MediumSou = MediumAir,
     final typ=Buildings.Templates.Components.Types.HeatPump.AirToWater,
     final allowFlowReversalSou=false,
-    hp(use_intSafCtr=false));
+    hp(use_intSafCtr=false),
+    break connect(bus.THeaWatSet, hp.THwSet),
+    break connect(bus.THeaWatSet, php.THwSet),
+    break connect(php.port_b1, THeaWatLvg.port_a),
+    break connect(hp.port_b1, THeaWatLvg.port_a));
 
   Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter mAir_flow(
     final k=mSouHea_flow_nominal)
@@ -26,6 +30,14 @@ model AirToWater
     "Air flow source"
     annotation (Placement(transformation(extent={{-10,-10},{10,10}},rotation=90,
       origin={80,-90})));
+  Fluid.HeatExchangers.SensibleCooler_T coo(redeclare package Medium = Medium,
+    m_flow_nominal=dat.mHeaWat_flow_nominal,
+    dp_nominal=0)
+    annotation (Placement(transformation(extent={{24,-10},{44,10}})));
+  Buildings.Controls.OBC.CDL.Reals.Switch swi
+    annotation (Placement(transformation(extent={{-12,20},{8,40}})));
+  Buildings.Controls.OBC.CDL.Reals.AddParameter addPar(p=-10)
+    annotation (Placement(transformation(extent={{-60,90},{-40,110}})));
 equation
   connect(y1Rea.y, mAir_flow.u)
     annotation (Line(points={{60,8},{60,-48}}, color={0,0,127}));
@@ -39,6 +51,50 @@ equation
           12},{40,40},{60,40},{60,32}},     color={255,0,255}));
   connect(onHeaOrCoo.y, y1Rea.u)
     annotation (Line(points={{10,100},{60,100},{60,32}}, color={255,0,255}));
+  connect(bus.THeaWatSet, php.THwSet) annotation (Line(
+      points={{0,160},{0,140},{-30,140},{-30,70},{-14,70}},
+      color={255,204,51},
+      thickness=0.5), Text(
+      string="%first",
+      index=-1,
+      extent={{6,3},{6,3}},
+      horizontalAlignment=TextAlignment.Left));
+  connect(bus.THeaWatSet, hp.THwSet) annotation (Line(
+      points={{0,160},{0,140},{-30,140},{-30,-2},{-12,-2}},
+      color={255,204,51},
+      thickness=0.5), Text(
+      string="%first",
+      index=-1,
+      extent={{6,3},{6,3}},
+      horizontalAlignment=TextAlignment.Left));
+  connect(hp.port_b1, coo.port_a)
+    annotation (Line(points={{10,0},{24,0}}, color={0,0,127}));
+  connect(coo.port_b, THeaWatLvg.port_a)
+    annotation (Line(points={{44,0},{70,0}}, color={0,127,255}));
+  connect(php.port_b1, coo.port_a) annotation (Line(points={{8,72},{14,72},{14,0},
+          {24,0}}, color={0,127,255}));
+  connect(swi.y, coo.TSet)
+    annotation (Line(points={{10,30},{22,30},{22,8}}, color={0,0,127}));
+  connect(bus.y1Override, swi.u2) annotation (Line(
+      points={{0,160},{0,136},{-32,136},{-32,30},{-14,30}},
+      color={255,204,51},
+      thickness=0.5), Text(
+      string="%first",
+      index=-1,
+      extent={{-3,6},{-3,6}},
+      horizontalAlignment=TextAlignment.Right));
+  connect(addPar.y, swi.u1) annotation (Line(points={{-38,100},{-22,100},{-22,
+          38},{-14,38}}, color={0,0,127}));
+  connect(THeaWatEnt.T, addPar.u) annotation (Line(points={{-50,11},{-50,86},{
+          -72,86},{-72,100},{-62,100}}, color={0,0,127}));
+  connect(bus.THeaWatSet, swi.u3) annotation (Line(
+      points={{0,160},{0,140},{-30,140},{-30,22},{-14,22}},
+      color={255,204,51},
+      thickness=0.5), Text(
+      string="%first",
+      index=-1,
+      extent={{6,3},{6,3}},
+      horizontalAlignment=TextAlignment.Left));
   annotation (
     defaultComponentName="hp",
     Documentation(

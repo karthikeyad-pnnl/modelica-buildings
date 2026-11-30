@@ -228,6 +228,54 @@ model AirToWater
   Buildings.Controls.OBC.CDL.Integers.Add reqResHeaWat1
     "Sum of HW reset requests of all loads served"
     annotation(Placement(transformation(extent={{58,122},{38,142}})));
+  Fluid.DXSystems.Heating.BaseClasses.CoilDefrostTimeCalculations defTimFra(defTri=
+        Buildings.Fluid.DXSystems.Heating.BaseClasses.Types.DefrostTimeMethods.onDemand,
+      TDefLim=273.15)
+    annotation (Placement(transformation(extent={{-120,80},{-100,100}})));
+  Buildings.Utilities.Psychrometrics.X_pTphi x_pTphi(use_p_in=false)
+    annotation (Placement(transformation(extent={{-160,100},{-140,120}})));
+  Buildings.Controls.OBC.CDL.Conversions.BooleanToReal booToRea[nHp]
+    annotation (Placement(transformation(extent={{-220,280},{-200,300}})));
+  Buildings.Controls.OBC.CDL.Conversions.BooleanToReal booToRea1[nPhp]
+    annotation (Placement(transformation(extent={{-120,340},{-100,360}})));
+  Buildings.Controls.OBC.CDL.Reals.Multiply mul[nHp]
+    annotation (Placement(transformation(extent={{-180,260},{-160,280}})));
+  Buildings.Controls.OBC.CDL.Reals.Multiply mul1[nPhp]
+    annotation (Placement(transformation(extent={{-80,340},{-60,360}})));
+  Buildings.Controls.OBC.CDL.Routing.RealScalarReplicator reaScaRep(nout=nHp)
+    annotation (Placement(transformation(extent={{-220,250},{-200,270}})));
+  Buildings.Controls.OBC.CDL.Routing.RealScalarReplicator reaScaRep1(nout=nPhp)
+    annotation (Placement(transformation(extent={{-120,300},{-100,320}})));
+  Buildings.Controls.OBC.CDL.Reals.IntegratorWithReset intWitRes[nPhp]
+    annotation (Placement(transformation(extent={{-40,338},{-20,358}})));
+  Buildings.Controls.OBC.CDL.Reals.Sources.Constant con[nPhp](k=0)
+    annotation (Placement(transformation(extent={{-80,308},{-60,328}})));
+  Buildings.Controls.OBC.CDL.Reals.GreaterThreshold greThr[nPhp](t=0.95)
+    annotation (Placement(transformation(extent={{0,340},{20,360}})));
+  Buildings.Controls.OBC.CDL.Logical.Pre pre[nPhp]
+    annotation (Placement(transformation(extent={{20,310},{0,330}})));
+  Buildings.Controls.OBC.CDL.Logical.Not not1[nPhp]
+    annotation (Placement(transformation(extent={{40,290},{60,310}})));
+  Buildings.Controls.OBC.CDL.Logical.Timer tim[nPhp](t=600)
+    annotation (Placement(transformation(extent={{60,338},{80,358}})));
+  Buildings.Controls.OBC.CDL.Reals.Sources.Constant con1[nHp](k=0)
+    annotation (Placement(transformation(extent={{-160,220},{-140,240}})));
+  Buildings.Controls.OBC.CDL.Reals.IntegratorWithReset intWitRes1[nHp]
+    annotation (Placement(transformation(extent={{-120,260},{-100,280}})));
+  Buildings.Controls.OBC.CDL.Reals.GreaterThreshold greThr1[nHp](t=0.95)
+    annotation (Placement(transformation(extent={{-80,260},{-60,280}})));
+  Buildings.Controls.OBC.CDL.Logical.Pre pre1[nHp]
+    annotation (Placement(transformation(extent={{-60,230},{-80,250}})));
+  Buildings.Controls.OBC.CDL.Logical.Timer tim1[nHp](t=600)
+    annotation (Placement(transformation(extent={{-20,260},{0,280}})));
+  Buildings.Controls.OBC.CDL.Logical.Not not2[nHp]
+    annotation (Placement(transformation(extent={{-80,170},{-60,190}})));
+  Buildings.Controls.OBC.CDL.Logical.MultiOr mulOr(nin=nPhp)
+    annotation (Placement(transformation(extent={{120,340},{140,360}})));
+  Buildings.Controls.OBC.CDL.Logical.MultiOr mulOr1(nin=nHp)
+    annotation (Placement(transformation(extent={{80,250},{100,270}})));
+  Buildings.Controls.OBC.CDL.Logical.Or or2
+    annotation (Placement(transformation(extent={{160,300},{180,320}})));
 equation
   /* Control point connection - start */
   // Inputs from plant control bus
@@ -488,6 +536,151 @@ equation
   connect(ctl.y1PlaEnaCoo, bus.y1PlaEnaCoo) annotation (Line(points={{22.4,42.2},
           {22.4,44},{52,44},{52,-88},{-128,-88},{-128,-4},{-232,-4},{-232,0},{
           -260,0}}, color={255,0,255}), Text(
+      string="%second",
+      index=1,
+      extent={{-6,3},{-6,3}},
+      horizontalAlignment=TextAlignment.Right));
+  connect(bus.uPriLooDis, ctl.u1PriLooDis) annotation (Line(
+      points={{-260,0},{-204,0},{-204,-108},{-192,-108},{-192,-112},{60,-112},{
+          60,48},{32,48},{32,52},{-18,52},{-18,42}},
+      color={255,204,51},
+      thickness=0.5), Text(
+      string="%first",
+      index=-1,
+      extent={{-6,3},{-6,3}},
+      horizontalAlignment=TextAlignment.Right));
+  connect(bus.uCharging, ctl.uCharging) annotation (Line(
+      points={{-260,0},{-200,0},{-200,-120},{64,-120},{64,52},{36,52},{36,56},{
+          -12,56},{-12,42}},
+      color={255,204,51},
+      thickness=0.5), Text(
+      string="%first",
+      index=-1,
+      extent={{-6,3},{-6,3}},
+      horizontalAlignment=TextAlignment.Right));
+  connect(bus.TSetCha, ctl.TChaSet) annotation (Line(
+      points={{-260,0},{-228,0},{-228,8},{-216,8},{-216,36},{-208,36},{-208,52},
+          {-44,52},{-44,80},{-22,80},{-22,42}},
+      color={255,204,51},
+      thickness=0.5), Text(
+      string="%first",
+      index=-1,
+      extent={{-6,3},{-6,3}},
+      horizontalAlignment=TextAlignment.Right));
+  connect(bus.TOut, defTimFra.TOut) annotation (Line(
+      points={{-260,0},{-196,0},{-196,-124},{68,-124},{68,84},{-92,84},{-92,72},
+          {-128,72},{-128,92},{-121,92}},
+      color={255,204,51},
+      thickness=0.5), Text(
+      string="%first",
+      index=-1,
+      extent={{-6,3},{-6,3}},
+      horizontalAlignment=TextAlignment.Right));
+  connect(x_pTphi.X[1], defTimFra.XOut) annotation (Line(points={{-139,110},{-124,
+          110},{-124,88},{-121,88}}, color={0,0,127}));
+  connect(bus.TOut, x_pTphi.T) annotation (Line(
+      points={{-260,0},{-196,0},{-196,-124},{68,-124},{68,84},{-92,84},{-92,72},
+          {-128,72},{-128,92},{-172,92},{-172,110},{-162,110}},
+      color={255,204,51},
+      thickness=0.5), Text(
+      string="%first",
+      index=-1,
+      extent={{-3,-6},{-3,-6}},
+      horizontalAlignment=TextAlignment.Right));
+  connect(bus.phi, x_pTphi.phi) annotation (Line(
+      points={{-260,0},{-188,0},{-188,8},{-184,8},{-184,24},{-180,24},{-180,104},
+          {-162,104}},
+      color={255,204,51},
+      thickness=0.5), Text(
+      string="%first",
+      index=-1,
+      extent={{-6,3},{-6,3}},
+      horizontalAlignment=TextAlignment.Right));
+  connect(busHp.y1_actual, booToRea.u) annotation (Line(
+      points={{-240,340},{-240,290},{-222,290}},
+      color={255,204,51},
+      thickness=0.5), Text(
+      string="%first",
+      index=-1,
+      extent={{-3,6},{-3,6}},
+      horizontalAlignment=TextAlignment.Right));
+  connect(busPhp.y1_actual, booToRea1.u) annotation (Line(
+      points={{-160,340},{-160,372},{-122,372},{-122,350}},
+      color={255,204,51},
+      thickness=0.5), Text(
+      string="%first",
+      index=-1,
+      extent={{-3,6},{-3,6}},
+      horizontalAlignment=TextAlignment.Right));
+  connect(booToRea1.y, mul1.u1) annotation (Line(points={{-98,350},{-88,350},{-88,
+          356},{-82,356}}, color={0,0,127}));
+  connect(booToRea.y, mul.u1) annotation (Line(points={{-198,290},{-196,290},{-196,
+          284},{-182,284},{-182,276}}, color={0,0,127}));
+  connect(reaScaRep.y, mul.u2) annotation (Line(points={{-198,260},{-196,264},{-182,
+          264}}, color={0,0,127}));
+  connect(reaScaRep1.y, mul1.u2) annotation (Line(points={{-98,310},{-92,310},{-92,
+          344},{-82,344}}, color={0,0,127}));
+  connect(defTimFra.tDefFra, reaScaRep.u) annotation (Line(points={{-99,94},{-92,
+          94},{-92,244},{-236,244},{-236,260},{-222,260}}, color={0,0,127}));
+  connect(defTimFra.tDefFra, reaScaRep1.u) annotation (Line(points={{-99,94},{-92,
+          94},{-92,244},{-148,244},{-148,308},{-160,308},{-160,340},{-128,340},{
+          -128,320},{-122,320},{-122,310}}, color={0,0,127}));
+  connect(mul1.y, intWitRes.u) annotation (Line(points={{-58,350},{-50,350},{-50,
+          348},{-42,348}}, color={0,0,127}));
+  connect(con.y, intWitRes.y_reset_in) annotation (Line(points={{-58,318},{-52,318},
+          {-52,340},{-42,340}}, color={0,0,127}));
+  connect(intWitRes.y, greThr.u) annotation (Line(points={{-18,348},{-10,348},{-10,
+          350},{-2,350}}, color={0,0,127}));
+  connect(pre.y, intWitRes.trigger) annotation (Line(points={{-2,320},{-32,320},
+          {-32,336},{-30,336}}, color={255,0,255}));
+  connect(greThr.y, tim.u) annotation (Line(points={{22,350},{40,350},{40,348},{
+          58,348}}, color={255,0,255}));
+  connect(tim.passed, pre.u) annotation (Line(points={{82,340},{92,340},{92,320},
+          {22,320}}, color={255,0,255}));
+  connect(greThr.y, not1.u) annotation (Line(points={{22,350},{30,350},{30,300},
+          {38,300}}, color={255,0,255}));
+  connect(not1.y, ctl.u1AvaPhp_input) annotation (Line(points={{62,300},{72,300},
+          {72,280},{-28,280},{-28,-51.8},{-22,-51.8}}, color={255,0,255}));
+  connect(mul.y, intWitRes1.u)
+    annotation (Line(points={{-158,270},{-122,270}}, color={0,0,127}));
+  connect(con1.y, intWitRes1.y_reset_in) annotation (Line(points={{-138,230},{
+          -132,230},{-132,262},{-122,262}},                  color={0,0,127}));
+  connect(intWitRes1.y, greThr1.u)
+    annotation (Line(points={{-98,270},{-82,270}}, color={0,0,127}));
+  connect(greThr1.y, tim1.u)
+    annotation (Line(points={{-58,270},{-22,270}}, color={255,0,255}));
+  connect(tim1.passed, pre1.u) annotation (Line(points={{2,262},{8,262},{8,240},
+          {-58,240}}, color={255,0,255}));
+  connect(pre1.y, intWitRes1.trigger) annotation (Line(points={{-82,240},{-112,240},
+          {-112,258},{-110,258}}, color={255,0,255}));
+  connect(greThr1.y, not2.u) annotation (Line(points={{-58,270},{-52,270},{-52,200},
+          {-88,200},{-88,180},{-82,180}}, color={255,0,255}));
+  connect(not2.y, ctl.u1AvaHp_input) annotation (Line(points={{-58,180},{-52,180},
+          {-52,-56},{-22,-56}}, color={255,0,255}));
+  connect(greThr1.y, busHp.y1Override) annotation (Line(points={{-58,270},{-52,270},
+          {-52,292},{-188,292},{-188,308},{-208,308},{-208,340},{-240,340}},
+        color={255,0,255}), Text(
+      string="%second",
+      index=1,
+      extent={{-6,3},{-6,3}},
+      horizontalAlignment=TextAlignment.Right));
+  connect(greThr.y, busPhp.y1Override) annotation (Line(points={{22,350},{28,
+          350},{28,376},{-192,376},{-192,340},{-160,340}}, color={255,0,255}),
+      Text(
+      string="%second",
+      index=1,
+      extent={{-6,3},{-6,3}},
+      horizontalAlignment=TextAlignment.Right));
+  connect(greThr.y, mulOr.u) annotation (Line(points={{22,350},{40,350},{40,348},
+          {52,348},{52,368},{108,368},{108,350},{118,350}}, color={255,0,255}));
+  connect(greThr1.y, mulOr1.u) annotation (Line(points={{-58,270},{-52,270},{
+          -52,248},{68,248},{68,260},{78,260}}, color={255,0,255}));
+  connect(mulOr.y, or2.u1) annotation (Line(points={{142,350},{150,350},{150,
+          310},{158,310}}, color={255,0,255}));
+  connect(mulOr1.y, or2.u2) annotation (Line(points={{102,260},{148,260},{148,
+          302},{158,302}}, color={255,0,255}));
+  connect(or2.y, bus.uDef) annotation (Line(points={{182,310},{-40,310},{-40,0},
+          {-260,0}}, color={255,0,255}), Text(
       string="%second",
       index=1,
       extent={{-6,3},{-6,3}},

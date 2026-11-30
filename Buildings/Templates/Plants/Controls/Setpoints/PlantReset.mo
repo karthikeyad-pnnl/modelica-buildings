@@ -176,11 +176,27 @@ block PlantReset
   Buildings.Controls.OBC.CDL.Reals.Sources.Constant TSupSetMinMax(final k=
         TSupSetLim) "Constant"
     annotation (Placement(transformation(extent={{-110,-70},{-90,-50}})));
+  Buildings.Controls.OBC.CDL.Interfaces.BooleanInput uCharging annotation (
+      Placement(transformation(
+        extent={{-20,-20},{20,20}},
+        rotation=270,
+        origin={66,160}), iconTransformation(
+        extent={{-20,-20},{20,20}},
+        rotation=270,
+        origin={-80,120})));
+  Buildings.Controls.OBC.CDL.Reals.Switch swi
+    annotation (Placement(transformation(extent={{80,-130},{100,-110}})));
+  Buildings.Controls.OBC.CDL.Interfaces.RealInput TChaSet annotation (Placement(
+        transformation(
+        extent={{-20,-20},{20,20}},
+        rotation=270,
+        origin={-80,160}), iconTransformation(
+        extent={{-20,-20},{20,20}},
+        rotation=270,
+        origin={-120,120})));
 equation
   connect(nReqRes, triRes.numOfReq)
     annotation (Line(points={{-140,120},{-60,120},{-60,92},{-12,92}},color={255,127,0}));
-  connect(resTSup.y, TSupSet)
-    annotation (Line(points={{102,-60},{140,-60}},  color={0,0,127}));
   connect(resDp.y, dpSet)
     annotation (Line(points={{102,20},{140,20}},  color={0,0,127}));
   connect(one.y, resTSup.x2)
@@ -216,6 +232,14 @@ equation
           100},{-12,100}},     color={255,0,255}));
   connect(triRes.y, resTSup.u) annotation (Line(points={{12,100},{70,100},{70,-60},
           {78,-60}},      color={0,0,127}));
+  connect(uCharging, swi.u2) annotation (Line(points={{66,160},{66,-120},{78,
+          -120}}, color={255,0,255}));
+  connect(resTSup.y, swi.u3) annotation (Line(points={{102,-60},{110,-60},{110,
+          -136},{78,-136},{78,-128}}, color={0,0,127}));
+  connect(swi.y, TSupSet) annotation (Line(points={{102,-120},{114,-120},{114,
+          -60},{140,-60}}, color={0,0,127}));
+  connect(TChaSet, swi.u1) annotation (Line(points={{-80,160},{-80,122},{28,122},
+          {28,98},{68,98},{68,-112},{78,-112}}, color={0,0,127}));
   annotation (
     defaultComponentName="res",
     Icon(
